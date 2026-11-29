@@ -1,6 +1,15 @@
 @extends('admin.layouts.app')
 @push('backend_style')
 <style>
+.sales-report .sales-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+.sales-report .sales-filter-grid>div{width:100%;min-width:0;padding:0;margin:0}
+.sales-report .sales-filter-grid .form-label{display:block;width:100%;margin-bottom:0}
+.sales-report .sales-filter-grid .form-control,.sales-report .sales-filter-grid .form-select{width:100%;min-width:0;min-height:38px;margin-top:4px}
+.sales-report .sales-filter-grid .select2-container{max-width:100%;margin-top:4px}
+.sales-report .sales-filter-grid .select2-selection--single{min-height:38px}
+.sales-report .sales-filter-grid .select2-selection__rendered{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:992px){.sales-report .sales-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:379.98px){.sales-report .sales-filter-grid{grid-template-columns:minmax(0,1fr)}}
 .sales-report .metric-value{font-size:1.35rem;font-weight:700}.sales-report .report-table{font-size:.8rem}.sales-report .report-table th{white-space:nowrap}.sales-report .money{text-align:right;white-space:nowrap}.sales-report .report-chart{height:200px;display:flex;align-items:end;gap:5px;overflow-x:auto;border-bottom:1px solid #ddd;padding-top:12px}.sales-report .report-bar{min-width:24px;flex:1;background:#696cff;border-radius:4px 4px 0 0}.sales-report .report-period{font-size:.75rem}.report-print-title{display:none}
 @media print{@page{size:A4 landscape;margin:10mm}body,.layout-page,.content-wrapper,.container-xxl{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important;width:100%!important}.layout-menu,.layout-navbar,.content-footer,.layout-overlay,.no-report-print,#admin-order-notifications{display:none!important}.layout-page{padding-left:0!important}.report-print-title{display:block}.card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}.report-detail-card{break-inside:auto}.table-responsive{overflow:visible!important}.sales-report .report-table{font-size:8px}.sales-report .report-table td,.sales-report .report-table th{padding:4px!important}.report-detail-card tr{break-inside:avoid}thead{display:table-header-group}.report-chart-card{display:none}.sales-report a{color:#000;text-decoration:none}}
 @media print{.sales-report .table-responsive{max-height:none!important}.sales-report .row .card{break-inside:auto}}
@@ -17,7 +26,7 @@
 <div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><div><h4 class="mb-1">Sales Report</h4><small class="text-muted">BDT · Order date: {{ $filters['from'] ?? 'Beginning' }} — {{ $filters['to'] ?? 'Present' }}</small></div><div class="d-flex flex-wrap gap-2 no-report-print"><a class="btn btn-primary" href="{{ route('admin.reports.sales.export', $filters) }}">Export All Results (CSV)</a><button class="btn btn-label-primary" type="button" onclick="window.print()">Print This Page / PDF</button></div></div>
 <div class="report-print-title"><strong>{{ app('company.branding')->name ?: config('app.name') }}</strong><p>Generated: {{ now('Asia/Dhaka')->format('d M Y h:i A') }} · Detail page {{ $orders->currentPage() }} of {{ $orders->lastPage() }}</p></div>
 @if ($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<form class="card mb-4 no-report-print" method="GET" action="{{ route('admin.reports.sales') }}"><div class="card-body"><div class="row g-3">
+<form class="card mb-4 no-report-print" method="GET" action="{{ route('admin.reports.sales') }}"><div class="card-body"><div class="sales-filter-grid">
     <div class="col-6 col-md-3"><label class="form-label" for="report-from">From Date</label><input id="report-from" name="from" type="date" class="form-control" value="{{ $filters['from'] ?? '' }}"></div>
     <div class="col-6 col-md-3"><label class="form-label" for="report-to">To Date</label><input id="report-to" name="to" type="date" class="form-control" value="{{ $filters['to'] ?? '' }}"></div>
     <div class="col-6 col-md-3"><label class="form-label">Order Source<select class="form-select" name="source"><option value="">All Sources</option>@foreach (['Website', 'GSale', 'App'] as $source)<option @selected(($filters['source'] ?? '') === $source)>{{ $source }}</option>@endforeach</select></label></div>

@@ -69,7 +69,8 @@
             </a>
         </li>
         <!-- Reports -->
-        <li class="menu-item {{ request()->routeIs('admin.reports.sales*', 'admin.reports.products*', 'admin.reports.customers*') ? 'open active' : '' }}">
+        <li
+            class="menu-item {{ request()->routeIs('admin.reports.sales*', 'admin.reports.products*', 'admin.reports.customers*') ? 'open active' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base bx bx-list-ul"></i>
                 <div data-i18n="Reports">Reports</div>
@@ -91,11 +92,11 @@
                         <div data-i18n="Customer Report">Customer Report</div>
                     </a>
                 </li>
-                <li class="menu-item">
+                {{-- <li class="menu-item">
                     <a href="#" class="menu-link">
                         <div data-i18n="Customer Report">Profit Loss</div>
                     </a>
-                </li>
+                </li> --}}
 
             </ul>
         </li>
@@ -307,9 +308,21 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{ request()->routeIs('admin.steadfast.*', 'admin.pathao.*') ? 'open active' : '' }}">
-                    <a href="javascript:void(0);" class="menu-link menu-toggle"><div>Courier Configuration</div></a>
-                    <ul class="menu-sub"><li class="menu-item {{ request()->routeIs('admin.steadfast.*') ? 'active' : '' }}"><a href="{{ route('admin.steadfast.settings') }}" class="menu-link"><div>Steadfast</div></a></li><li class="menu-item {{ request()->routeIs('admin.pathao.*') ? 'active' : '' }}"><a href="{{ route('admin.pathao.settings') }}" class="menu-link"><div>Pathao</div></a></li></ul>
+                <li
+                    class="menu-item {{ request()->routeIs('admin.steadfast.*', 'admin.pathao.*') ? 'open active' : '' }}">
+                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                        <div>Courier Configuration</div>
+                    </a>
+                    <ul class="menu-sub">
+                        <li class="menu-item {{ request()->routeIs('admin.steadfast.*') ? 'active' : '' }}"><a
+                                href="{{ route('admin.steadfast.settings') }}" class="menu-link">
+                                <div>Steadfast</div>
+                            </a></li>
+                        <li class="menu-item {{ request()->routeIs('admin.pathao.*') ? 'active' : '' }}"><a
+                                href="{{ route('admin.pathao.settings') }}" class="menu-link">
+                                <div>Pathao</div>
+                            </a></li>
+                    </ul>
                 </li>
 
                 <li class="menu-item {{ request()->routeIs('admin.statuses.*') ? 'active' : '' }}">
