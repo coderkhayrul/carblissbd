@@ -206,13 +206,13 @@
                 <div data-i18n="Customers">Customers</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
+                <li class="menu-item {{ request()->routeIs('admin.customers.*') && !request()->routeIs('admin.customers.bulk-sms*') ? 'active' : '' }}">
                     <a href="{{ route('admin.customers.index') }}" class="menu-link">
                         <div data-i18n="Customers">Customers</div>
                     </a>
                 </li>
-                <li class="menu-item">
-                    <a href="#" class="menu-link">
+                <li class="menu-item {{ request()->routeIs('admin.customers.bulk-sms*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.customers.bulk-sms') }}" class="menu-link">
                         <div data-i18n="Send SMS">Send SMS</div>
                     </a>
                 </li>
