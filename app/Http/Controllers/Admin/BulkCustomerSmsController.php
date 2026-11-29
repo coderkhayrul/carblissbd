@@ -20,7 +20,7 @@ class BulkCustomerSmsController extends Controller
             ->map(function (Customer $customer) {
                 $customer->mobile = BangladeshPhone::normalize($customer->mobile ?? '');
                 return $customer;
-            })->filter(fn (Customer $customer) => BangladeshPhone::valid($customer->mobile))
+            })->filter(fn(Customer $customer) => BangladeshPhone::valid($customer->mobile))
             ->unique('mobile');
 
         return view('admin.customers.bulk-sms', [
@@ -38,8 +38,10 @@ class BulkCustomerSmsController extends Controller
             'confirmed' => ['accepted'],
         ]);
         $ids = json_decode($data['recipients'], true);
-        if (!is_array($ids) || !array_is_list($ids) || !$ids ||
-            array_filter($ids, fn ($id) => !is_int($id) || $id < 1)) {
+        if (
+            !is_array($ids) || !array_is_list($ids) || !$ids ||
+            array_filter($ids, fn($id) => !is_int($id) || $id < 1)
+        ) {
             throw ValidationException::withMessages(['recipients' => 'Select at least one valid recipient.']);
         }
 
