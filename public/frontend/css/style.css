@@ -1248,6 +1248,7 @@ body {
 .home-hero-promos { display: flex; align-items: stretch; }
 .home-hero-promos > .promo-ads-swiper { flex: 1 1 auto; min-width: 0; }
 .home-hero-grid .hero-slider-container { width: 100%; margin: 0; }
+.home-hero-grid .hero-banner-image { object-position: center; }
 .promo-ads-swiper { width: 100%; height: 300px; background: #172331; }
 .promo-sidebar-slide { position: relative; height: 100%; overflow: hidden; background: #172331; }
 .promo-sidebar-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -1267,6 +1268,7 @@ body {
 }
 @media (max-width: 767.98px) {
     .home-hero-grid { gap: 12px; }
+    .home-hero-grid .hero-slider-container { height: auto; aspect-ratio: 1212 / 480; }
     .promo-ads-swiper { height: 280px; }
     .promo-sidebar-content { padding: 20px 22px; }
 }

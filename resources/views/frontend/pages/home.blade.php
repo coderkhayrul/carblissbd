@@ -20,7 +20,7 @@
                                         @endif
                                         @if ($slide->image)
                                             <img src="{{ asset($slide->image) }}" alt="{{ $slide->name }}"
-                                                class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" draggable="false"
+                                                class="hero-banner-image position-absolute top-0 start-0 w-100 h-100 object-fit-cover" draggable="false"
                                                 @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                                         @endif
                                     </div>
