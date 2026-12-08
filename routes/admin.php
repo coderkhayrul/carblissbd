@@ -51,7 +51,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('reports/sales', [\App\Http\Controllers\Admin\SalesReportController::class, 'index'])->name('reports.sales');
     Route::get('reports/sales/customers', [\App\Http\Controllers\Admin\SalesReportController::class, 'customers'])->middleware('throttle:60,1')->name('reports.sales.customers');
     Route::get('reports/sales/export', [\App\Http\Controllers\Admin\SalesReportController::class, 'export'])->name('reports.sales.export');
-    Route::get('order-notifications', [\App\Http\Controllers\Admin\OrderNotificationController::class, 'index'])->middleware('throttle:300,1')->name('order-notifications.index');
+    Route::get('order-notifications', [\App\Http\Controllers\Admin\OrderNotificationController::class, 'index'])->middleware('throttle:300,1,admin-order-notifications:')->name('order-notifications.index');
     Route::post('order-notifications/read-all', [\App\Http\Controllers\Admin\OrderNotificationController::class, 'readAll'])->name('order-notifications.read-all');
     Route::post('order-notifications/{notification}/read', [\App\Http\Controllers\Admin\OrderNotificationController::class, 'read'])->whereNumber('notification')->name('order-notifications.read');
     Route::get('configuration/courier/pathao', [\App\Http\Controllers\Admin\PathaoController::class, 'settings'])->name('pathao.settings');
@@ -87,7 +87,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 
     Route::get('/settings/sms-api-setting', [AdminController::class, 'smsApiSettings'])->name('sms.api.settings');
     Route::post('/settings/sms-api-setting', [AdminController::class, 'smsApiSettingsUpdate'])->name('sms.api.settings.update');
-    Route::post('/settings/sms-api-setting/balance', [AdminController::class, 'smsApiBalance'])->middleware('throttle:6,1')->name('sms.api.settings.balance');
+    Route::post('/settings/sms-api-setting/balance', [AdminController::class, 'smsApiBalance'])->middleware('throttle:6,1,admin-sms-balance:')->name('sms.api.settings.balance');
 
     Route::resource('shipping-charge-settings', ShippingChargeSettingController::class)->except(['show', 'create', 'edit']);
 
@@ -108,9 +108,9 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::resource('social-links', SocialLinkController::class);
 
     Route::get('customers/{customer}/security', [CustomerController::class, 'editSecurity'])->name('customers.security.edit');
-    Route::post('customers/{customer}/sms', [CustomerController::class, 'sendSms'])->middleware('throttle:10,1')->name('customers.sms.send');
+    Route::post('customers/{customer}/sms', [CustomerController::class, 'sendSms'])->middleware('throttle:10,1,admin-customer-sms:')->name('customers.sms.send');
     Route::get('customer-sms', [\App\Http\Controllers\Admin\BulkCustomerSmsController::class, 'index'])->name('customers.bulk-sms');
-    Route::post('customer-sms', [\App\Http\Controllers\Admin\BulkCustomerSmsController::class, 'store'])->middleware('throttle:4,1')->name('customers.bulk-sms.store');
+    Route::post('customer-sms', [\App\Http\Controllers\Admin\BulkCustomerSmsController::class, 'store'])->middleware('throttle:bulk-customer-sms')->name('customers.bulk-sms.store');
     Route::post('customers/{customer}/email', [CustomerController::class, 'sendEmail'])->middleware('throttle:10,1')->name('customers.email.send');
     Route::patch('customers/{customer}/status', [CustomerController::class, 'updateStatus'])->name('customers.status.update');
     Route::patch('customers/{customer}/password', [CustomerController::class, 'changePassword'])->name('customers.password.update');

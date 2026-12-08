@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('bulk-customer-sms', function (Request $request) {
+            return Limit::perMinute(4)->by($request->user()->getAuthIdentifier())
+                ->response(function (Request $request, array $headers) {
+                    $seconds = max(1, (int) ($headers['Retry-After'] ?? 60));
+                    $message = "SMS sending limit reached. Wait {$seconds} seconds and submit again.";
+
+                    if ($request->expectsJson()) {
+                        return response()->json(['message' => $message], 429, $headers);
+                    }
+
+                    return redirect()->route('admin.customers.bulk-sms')
+                        ->withInput($request->only('token', 'recipients', 'message'))
+                        ->with('bulk_sms_error', $message);
+                });
+        });
+
         \Illuminate\Support\Facades\View::composer('admin.partials.order-notifications', function ($view) {
             $view->with('orderNoticeFeed', app(\App\Services\AdminOrderNotificationService::class)->feed((int) Auth::id()));
         });

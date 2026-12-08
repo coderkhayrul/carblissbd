@@ -5,6 +5,9 @@
 @if (session('bulk_sms_status'))
     <div class="alert alert-success" role="status">{{ session('bulk_sms_status') }}</div>
 @endif
+@if (session('bulk_sms_error'))
+    <div class="alert alert-warning" role="alert">{{ session('bulk_sms_error') }}</div>
+@endif
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
 @endif
