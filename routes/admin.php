@@ -87,6 +87,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 
     Route::get('/settings/sms-api-setting', [AdminController::class, 'smsApiSettings'])->name('sms.api.settings');
     Route::post('/settings/sms-api-setting', [AdminController::class, 'smsApiSettingsUpdate'])->name('sms.api.settings.update');
+    Route::post('/settings/sms-api-setting/balance', [AdminController::class, 'smsApiBalance'])->middleware('throttle:6,1')->name('sms.api.settings.balance');
 
     Route::resource('shipping-charge-settings', ShippingChargeSettingController::class)->except(['show', 'create', 'edit']);
 

@@ -182,6 +182,22 @@ class AdminController extends Controller
     | SMS API UPDATE SETTINGS FUNCTION
     |--------------------------------------------------------------------------
     */
+    public function smsApiBalance(\App\Services\SmsGatewayService $gateway)
+    {
+        $settings = SMSApiSetting::orderBy('id')->first();
+        if (!$settings?->api_key || !$gateway->usesBulkSmsBd($settings)) {
+            return back()->with('sms_balance_error', 'Save the BulkSMSBD endpoint and API key first.');
+        }
+        try {
+            $result = $gateway->balance($settings);
+            return $result['balance'] !== null
+                ? back()->with('sms_balance', $result['balance'])
+                : back()->with('sms_balance_error', $result['error']);
+        } catch (\Throwable) {
+            return back()->with('sms_balance_error', 'Could not reach BulkSMSBD over HTTPS. Check server connectivity.');
+        }
+    }
+
     public function smsApiSettingsUpdate(Request $request)
     {
         $smsApiSetting = SMSApiSetting::orderBy('id')->first() ?? new SMSApiSetting;

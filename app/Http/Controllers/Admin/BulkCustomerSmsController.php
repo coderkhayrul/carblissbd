@@ -26,6 +26,8 @@ class BulkCustomerSmsController extends Controller
         return view('admin.customers.bulk-sms', [
             'recipients' => $recipients,
             'token' => (string) Str::uuid(),
+            'recentSms' => DB::table('customer_sms_messages')->where('sent_by', request()->user()->id)
+                ->latest('id')->limit(20)->get(['phone', 'status', 'http_status', 'error', 'created_at']),
         ]);
     }
 

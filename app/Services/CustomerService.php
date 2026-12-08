@@ -78,7 +78,7 @@ class CustomerService
         try {
             $result = app(SmsGatewayService::class)->send($settings, $phone, $message);
             $update = ['status' => $result['accepted'] ? 'submitted' : 'failed', 'http_status' => $result['http_status'], 'submitted_at' => $result['accepted'] ? now() : null,
-                'error' => $result['accepted'] ? null : 'The provider rejected the SMS or its success response did not match. Check gateway settings.'];
+                'error' => $result['accepted'] ? null : ($result['error'] ?? 'The provider rejected the SMS or its success response did not match. Check gateway settings.')];
         } catch (\Throwable) {
             // Do not expose gateway URLs, API keys or response bodies in logs or JSON.
             $update = ['status' => 'failed', 'error' => 'The SMS request failed or timed out. Check provider records before sending again; it may have been accepted.'];

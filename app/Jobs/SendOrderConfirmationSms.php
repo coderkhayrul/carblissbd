@@ -56,7 +56,7 @@ class SendOrderConfirmationSms implements ShouldQueue
             $notification->update([
                 'status' => $accepted ? 'submitted' : 'failed', 'http_status' => $result['http_status'],
                 'submitted_at' => $accepted ? now() : null,
-                'error' => $accepted ? null : 'Provider rejected the request or the configured success response did not match.',
+                'error' => $accepted ? null : ($result['error'] ?? 'Provider rejected the request or the configured success response did not match.'),
             ]);
         } catch (\Throwable) {
             // Provider URLs, credentials and response bodies must not enter error logs.

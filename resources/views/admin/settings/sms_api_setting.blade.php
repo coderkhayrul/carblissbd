@@ -14,7 +14,7 @@
                         @csrf
                         <div class="row g-4">
                             <div class="col-12">
-                                <label class="form-label" for="enabled">Automatic order confirmation SMS</label>
+                                <label class="form-label" for="enabled">Enable SMS sending</label>
                                 <select class="form-select" id="enabled" name="enabled">
                                     <option value="0" @selected(!old('enabled', $smsApiSetting->enabled))>Disabled</option>
                                     <option value="1" @selected(old('enabled', $smsApiSetting->enabled))>Enabled</option>
@@ -23,6 +23,7 @@
                             <div class="col-sm-6">
                                 <label class="form-label" for="base_url">Provider API endpoint</label>
                                 <input class="form-control" type="url" id="base_url" name="base_url" value="{{ old('base_url', $smsApiSetting->base_url) }}" placeholder="https://provider.example/api/send" maxlength="255">
+                                <div class="form-text">Use https://bulksmsbd.net/api/smsapi for BulkSMSBD. Its request and response format is applied automatically.</div>
                             </div>
                             <div class="col-sm-6">
                                 <label class="form-label" for="sender_id">Sender ID</label>
@@ -78,6 +79,21 @@
                             </div>
                             <div class="col-12 text-end"><button class="btn btn-primary" type="submit">Save SMS Settings</button></div>
                         </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card mb-6">
+                <h5 class="card-header">BulkSMSBD Balance</h5>
+                <div class="card-body">
+                    @if (session()->has('sms_balance'))
+                        <p class="alert alert-success" role="status">Available balance: <strong>{{ session('sms_balance') }}</strong></p>
+                    @endif
+                    @if (session('sms_balance_error'))
+                        <p class="alert alert-danger" role="alert">{{ session('sms_balance_error') }}</p>
+                    @endif
+                    <form method="POST" action="{{ route('admin.sms.api.settings.balance') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-primary">Check Balance</button>
                     </form>
                 </div>
             </div>

@@ -48,6 +48,26 @@
         </div>
     </div>
 </form>
+<div class="card mt-4">
+    <h5 class="card-header">Recent SMS attempts</h5>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Mobile</th><th>Status</th><th>Gateway response</th><th>Created</th></tr></thead>
+            <tbody>
+            @forelse ($recentSms as $sms)
+                <tr>
+                    <td>{{ $sms->phone }}</td>
+                    <td>{{ ucfirst($sms->status) }}</td>
+                    <td>{{ $sms->http_status ? 'HTTP ' . $sms->http_status : '' }} {{ $sms->error }}</td>
+                    <td>{{ $sms->created_at }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="4">No SMS attempts yet.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection
 
 @push('backend_script')
