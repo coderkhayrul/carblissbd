@@ -93,12 +93,14 @@ class CheckoutController extends Controller
             }
             $summary = $service->summary($data['items']);
         }
-        $request->session()->put('checkout.items', array_map(fn ($item) => ['id' => $item['id'], 'qty' => $item['qty']], $summary['items']));
+        $request->session()->put('checkout.items', array_map(fn($item) => ['id' => $item['id'], 'qty' => $item['qty']], $summary['items']));
         if (!$request->boolean('preserve_origin')) $request->session()->forget('checkout.landing_product_id');
         $request->session()->put('checkout.shipping_id', $summary['shipping']?->id);
         $request->session()->put('checkout_cart_display', $summary['items']);
-        $request->session()->put('checkout.details', array_merge($request->session()->get('checkout.details', []),
-            array_intersect_key($data, array_flip(['name', 'phone', 'email', 'address', 'notes']))));
+        $request->session()->put('checkout.details', array_merge(
+            $request->session()->get('checkout.details', []),
+            array_intersect_key($data, array_flip(['name', 'phone', 'email', 'address', 'notes']))
+        ));
 
         if ($request->expectsJson()) return response()->json(['url' => route('checkout')]);
         return redirect()->route('checkout')->with('success', 'Checkout updated.');

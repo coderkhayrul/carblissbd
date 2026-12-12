@@ -119,7 +119,10 @@ class FrontendController extends Controller
         $products = $products->take(30);
 
         return response()->json([
-            'html' => view('frontend.partials.recommended-product-cards', compact('products'))->render(),
+            'html' => view('frontend.partials.recommended-product-cards', [
+                'products' => $products,
+                'showFreeDeliveryTag' => true,
+            ])->render(),
             'next_cursor' => $products->last()?->id,
             'has_more' => $hasMore,
         ]);

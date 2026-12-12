@@ -36,6 +36,7 @@
                                 alt="{{ $product->name }}" loading="lazy" draggable="false" class="arrival-image product-img">
                         </a>
                         <div class="card-body d-flex flex-column p-2 p-sm-3">
+                            @includeWhen(!$showAllArrivals, 'frontend.partials.free-delivery-card-tag')
                             <div class="mb-auto">
                                 <span
                                     class="text-muted fw-bold text-uppercase d-block mb-1 arrival-category">{{ $product->category?->name ?: $product->brand?->name }}</span>
