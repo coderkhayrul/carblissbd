@@ -11,6 +11,7 @@ class CheckoutService
     {
         $lines = [];
         $subtotal = 0;
+        $freeDelivery = false;
         $products = Product::whereIn('id', collect($items)->pluck('id')->filter(fn ($id) => $id > 0))
             ->where('status', true)->where('publish', true)->get()->keyBy('id');
         $variations = ProductVariation::with(['product', 'variationAttributes.attribute'])->whereIn('id', collect($items)->pluck('id')->filter(fn ($id) => $id < 0)->map(fn ($id) => abs($id)))
@@ -27,6 +28,7 @@ class CheckoutService
             $unit = (int) round((float) ($variation?->sale_price ?? $product->sale_price) * 100);
             $qty = (int) $item['qty'];
             $subtotal += $unit * $qty;
+            $freeDelivery = $freeDelivery || $product->free_delivery;
             $lines[] = [
                 'id' => $id, 'product_id' => $product->id, 'variation_id' => $variation?->id,
                 'product_name' => $product->name,
@@ -45,11 +47,12 @@ class CheckoutService
         if ($shippingId && !$shipping) {
             throw ValidationException::withMessages(['shipping_id' => 'This delivery area is no longer available. Please choose another area.']);
         }
-        $charge = $lines && $shipping ? (int) round((float) $shipping->delivery_charge * 100) : 0;
+        $charge = !$freeDelivery && $lines && $shipping ? (int) round((float) $shipping->delivery_charge * 100) : 0;
 
         return [
             'items' => $lines, 'subtotal' => $subtotal / 100, 'shipping_charge' => $charge / 100,
             'total' => ($subtotal + $charge) / 100, 'shipping' => $shipping, 'shippingOptions' => $shippingOptions,
+            'free_delivery' => $freeDelivery,
         ];
     }
 }

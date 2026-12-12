@@ -260,7 +260,13 @@
 
         function updateCartUI() {
             try { localStorage.setItem('carbliss_cart', JSON.stringify(cart)); } catch (error) {}
-            document.dispatchEvent(new CustomEvent('cart:updated', {detail: {items: cart.map(item => ({...item}))}}));
+            @php
+                $freeDeliveryProductIds = \App\Models\Product::where('free_delivery', true)
+                    ->where('status', true)->where('publish', true)->pluck('id');
+            @endphp
+            const freeDeliveryIds = new Set({{ Illuminate\Support\Js::from($freeDeliveryProductIds) }}.map(Number));
+            const freeDelivery = cart.some(item => freeDeliveryIds.has(Number(item.id > 0 ? item.id : item.product_id)));
+            document.dispatchEvent(new CustomEvent('cart:updated', {detail: {items: cart.map(item => ({...item})), freeDelivery}}));
             const container = document.getElementById('cart-items-container');
             const emptyState = document.getElementById('empty-cart-state');
             const subtotalEl = document.getElementById('cart-subtotal');
@@ -278,7 +284,7 @@
                     : null;
             @endphp
             const selectedShippingCharge = @json($drawerShipping?->delivery_charge);
-            const shippingValue = subtotalValue > 0 && selectedShippingCharge !== null ? Number(selectedShippingCharge) : 0;
+            const shippingValue = !freeDelivery && cart.length && selectedShippingCharge !== null ? Number(selectedShippingCharge) : 0;
             const totalValue = subtotalValue + shippingValue;
 
             if (badge) badge.innerText = totalItems;
@@ -288,7 +294,8 @@
             if (shippingEl) shippingEl.innerText = `৳${shippingValue.toLocaleString()}`;
             if (totalEl) totalEl.innerText = `৳${totalValue.toLocaleString()}`;
 
-            if (shippingEl && cart.length && selectedShippingCharge === null) shippingEl.textContent = 'Calculated at checkout';
+            if (shippingEl && freeDelivery) shippingEl.textContent = 'Free Delivery';
+            else if (shippingEl && cart.length && selectedShippingCharge === null) shippingEl.textContent = 'Calculated at checkout';
             if (!container) return;
             container.querySelectorAll('.cart-item-row').forEach(el => el.remove());
 

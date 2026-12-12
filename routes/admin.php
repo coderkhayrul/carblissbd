@@ -137,6 +137,8 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::resource('menus', MenuController::class)->except('show');
     Route::patch('coupons/{coupon}/status', [CouponController::class, 'updateStatus'])->name('coupons.status.update');
     Route::resource('coupons', CouponController::class)->except('show');
+    Route::get('promotions/free-delivery', [\App\Http\Controllers\Admin\FreeDeliveryController::class, 'index'])->name('free-delivery.index');
+    Route::patch('promotions/free-delivery', [\App\Http\Controllers\Admin\FreeDeliveryController::class, 'update'])->name('free-delivery.update');
     Route::patch('products/{product}/status', [ProductController::class, 'updateStatus'])->name('products.status.update');
     Route::resource('products', ProductController::class)->except('show');
     Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');

@@ -50,7 +50,7 @@
                                     <label class="form-label" for="shipping_id">Delivery Area</label>
                                     <select class="form-select" id="shipping_id" name="shipping_id" required @disabled($summary['shippingOptions']->isEmpty())>
                                         @forelse ($summary['shippingOptions'] as $option)
-                                            <option value="{{ $option->id }}" data-charge="{{ $option->delivery_charge }}" data-time="{{ $option->delivery_time }}" @selected(old('shipping_id', $summary['shipping']?->id) == $option->id)>{{ $option->area_name }} — &#2547;{{ number_format((float) $option->delivery_charge, 2) }}</option>
+                                            <option value="{{ $option->id }}" data-charge="{{ $summary['free_delivery'] ? 0 : $option->delivery_charge }}" data-time="{{ $option->delivery_time }}" @selected(old('shipping_id', $summary['shipping']?->id) == $option->id)>{{ $option->area_name }} — {{ $summary['free_delivery'] ? 'Free Delivery' : '৳' . number_format((float) $option->delivery_charge, 2) }}</option>
                                         @empty
                                             <option value="">Delivery is currently unavailable</option>
                                         @endforelse
@@ -83,7 +83,10 @@
                         <section class="bg-white rounded-4 border shadow-sm p-3 p-md-4" aria-labelledby="checkout-summary-title">
                             <h2 class="h5 fw-bold mb-4" id="checkout-summary-title">Order Summary</h2>
                             <div class="d-flex justify-content-between gap-3 mb-3"><span>Subtotal</span><strong id="checkout-subtotal">&#2547;{{ number_format($summary['subtotal'], 2) }}</strong></div>
-                            <div class="d-flex justify-content-between gap-3 mb-3"><span>Delivery Charge</span><strong id="checkout-shipping">{{ $summary['shipping'] ? '৳' . number_format($summary['shipping_charge'], 2) : 'Unavailable' }}</strong></div>
+                            <div class="d-flex justify-content-between gap-3 mb-3"><span>Delivery Charge</span><strong id="checkout-shipping">{{ !$summary['shipping'] ? 'Unavailable' : ($summary['free_delivery'] ? 'Free Delivery' : '৳' . number_format($summary['shipping_charge'], 2)) }}</strong></div>
+                            @if ($summary['free_delivery'] && $summary['shipping'])
+                                <p class="small text-success mb-3">An eligible product in your cart gives your entire order free delivery.</p>
+                            @endif
                             <div class="d-flex justify-content-between gap-3 border-top pt-3 mb-4" aria-live="polite"><span class="fw-bold">Total</span><strong class="text-primary fs-4" id="checkout-total">&#2547;{{ number_format($summary['total'], 2) }}</strong></div>
                             @if ($summary['shippingOptions']->isEmpty())<div class="alert alert-warning small">No active delivery areas are available. Please contact the store.</div>@endif
                             <div class="border rounded-3 p-3 mb-3"><strong class="small">Cash on Delivery</strong><p class="small text-muted mb-0">Pay the total amount when your order arrives.</p></div>
@@ -126,6 +129,7 @@
             });
             normalizeCheckoutPhone();
             const shipping = document.getElementById('shipping_id');
+            const freeDelivery = @json($summary['free_delivery']);
             const money = cents => '\u09f3' + (cents / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
             function updateSummary() {
                 let subtotal = 0;
@@ -138,7 +142,8 @@
                 const selected = shipping.selectedOptions[0];
                 const charge = selected?.dataset.charge != null ? Math.round(Number(selected.dataset.charge) * 100) : 0;
                 document.getElementById('checkout-subtotal').textContent = money(subtotal);
-                document.getElementById('checkout-shipping').textContent = selected?.dataset.charge != null ? money(charge) : 'Unavailable';
+                document.getElementById('checkout-shipping').textContent = selected?.dataset.charge == null
+                    ? 'Unavailable' : (freeDelivery ? 'Free Delivery' : money(charge));
                 document.getElementById('checkout-total').textContent = money(subtotal + charge);
                 document.getElementById('delivery-time').textContent = selected?.dataset.time || '';
             }

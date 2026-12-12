@@ -24,6 +24,7 @@
                 <div class="col-12 col-lg-6">
                     <span class="landing-eyebrow">{{ $product->brand?->name ?: 'Product Spotlight' }}</span>
                     <h1 id="landing-title">{{ $product->landing_page_title ?: $product->name }}</h1>
+                    @include('frontend.partials.free-delivery-badge')
                     <p class="landing-lead">{{ strip_tags($product->landing_short_description ?: ($product->short_description ?? '')) }}</p>
                     <div class="landing-price-row" aria-live="polite"><strong id="landing-price">৳{{ number_format($price, 2) }}</strong><del id="landing-mrp" @if ($mrp <= $price) hidden @endif>৳{{ number_format($mrp, 2) }}</del></div>
                     @if ($features)<ul class="landing-feature-list">@foreach (array_slice($features, 0, 5) as $feature)<li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ $feature }}</span></li>@endforeach</ul>@endif

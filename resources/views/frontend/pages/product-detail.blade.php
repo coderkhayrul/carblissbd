@@ -92,6 +92,7 @@
                         @endif
                     </div>
                     <h1 class="h3 fw-bolder text-dark" style="overflow-wrap: anywhere;">{{ $product->name }}</h1>
+                    @include('frontend.partials.free-delivery-badge')
                     @if ($product->bangla_name)
                         <p class="text-muted">{{ $product->bangla_name }}</p>
                     @endif

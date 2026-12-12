@@ -24,7 +24,7 @@
                     <h2 class="h5 fw-bold mb-4">Cart Summary</h2>
                     <div class="d-flex justify-content-between gap-2 mb-3"><span>Subtotal</span><strong id="cart-page-subtotal"></strong></div>
                     <div class="d-flex justify-content-between gap-2 mb-3"><span>Delivery</span><strong id="cart-page-shipping" class="small text-end"></strong></div>
-                    <div class="d-flex justify-content-between gap-2 border-top pt-3 mb-4" aria-live="polite"><strong>{{ $shipping ? 'Total' : 'Total before delivery' }}</strong><strong class="text-primary" id="cart-page-total"></strong></div>
+                    <div class="d-flex justify-content-between gap-2 border-top pt-3 mb-4" aria-live="polite"><strong id="cart-page-total-label">{{ $shipping ? 'Total' : 'Total before delivery' }}</strong><strong class="text-primary" id="cart-page-total"></strong></div>
                     <button type="button" class="btn btn-primary w-100 fw-bold py-3" id="cart-page-checkout">Checkout securely</button>
                     <p class="small text-muted mt-3 mb-0">Current prices and delivery charges are verified at checkout.</p>
                 </section>
@@ -66,9 +66,11 @@
                     row.querySelector('.cart-remove').addEventListener('click', () => removeFromCart(item.id));
                     list.append(row);
                 });
-                const delivery = items.length && shippingCharge !== null ? Number(shippingCharge) : 0;
+                const freeDelivery = event.detail.freeDelivery;
+                const delivery = !freeDelivery && items.length && shippingCharge !== null ? Number(shippingCharge) : 0;
                 document.getElementById('cart-page-subtotal').textContent = money(subtotal);
-                document.getElementById('cart-page-shipping').textContent = shippingCharge !== null ? money(delivery) : 'Calculated at checkout';
+                document.getElementById('cart-page-shipping').textContent = freeDelivery ? 'Free Delivery' : (shippingCharge !== null ? money(delivery) : 'Calculated at checkout');
+                document.getElementById('cart-page-total-label').textContent = freeDelivery || shippingCharge !== null ? 'Total' : 'Total before delivery';
                 document.getElementById('cart-page-total').textContent = money(subtotal + delivery);
             });
             document.getElementById('cart-page-checkout').addEventListener('click', () => proceedToCheckout());

@@ -16,6 +16,7 @@ class Product extends Model
     ];
 
     protected $casts = [
+        'free_delivery' => 'boolean',
         'gallery_images' => 'array',
         'purchase_price' => 'decimal:2', 'sale_price' => 'decimal:2', 'bangla_sale_price' => 'decimal:2',
         'mrp_price' => 'decimal:2', 'is_variation' => 'boolean', 'is_refundable' => 'boolean',
