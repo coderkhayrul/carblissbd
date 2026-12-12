@@ -6,7 +6,7 @@
             <p class="text-muted small mb-0">Explore more products for your car</p>
         </div>
         <div id="you-may-like-grid" class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-2 g-md-4" aria-busy="false">
-            @include('frontend.partials.recommended-product-cards', ['products' => $recommendedProducts, 'showFreeDeliveryTag' => true])
+            @include('frontend.partials.recommended-product-cards', ['products' => $recommendedProducts])
         </div>
         <div class="text-center mt-4">
             @if ($footerCompany?->page_loader_enabled ?? true)

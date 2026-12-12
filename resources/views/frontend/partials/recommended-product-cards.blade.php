@@ -11,7 +11,7 @@
                 <img src="{{ asset($product->thumbnail_image ?: (($product->gallery_images ?? [])[0] ?? 'backend/assets/extra/preview-image.png')) }}" alt="{{ $product->name }}" loading="lazy" width="500" height="500" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover transition-all product-img">
             </a>
             <div class="card-body d-flex flex-column p-2 p-sm-3">
-                @includeWhen($showFreeDeliveryTag ?? false, 'frontend.partials.free-delivery-card-tag')
+                @include('frontend.partials.free-delivery-card-tag')
                 <div class="mb-auto">
                     <span class="text-muted fw-bold text-uppercase d-block mb-1 text-truncate" style="font-size: .55rem; letter-spacing: .05em;">{{ $product->category?->name ?: $product->brand?->name }}</span>
                     <a href="{{ $productUrl }}" class="text-decoration-none text-dark">
